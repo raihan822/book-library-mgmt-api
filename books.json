@@ -1,0 +1,34 @@
+[
+    {
+        "book_id": 1,
+        "title": "Sapiens",
+        "author": "Yuval Noah Harari",
+        "genre": "history",
+        "pages": 443,
+        "rating": 4.8
+    },
+    {
+        "book_id": 2,
+        "title": "The Alchemist",
+        "author": "Paulo Coelho",
+        "genre": "fiction",
+        "pages": 208,
+        "rating": 4.5
+    },
+    {
+        "book_id": 3,
+        "title": "A Brief History of Time",
+        "author": "Stephen Hawking",
+        "genre": "science",
+        "pages": 212,
+        "rating": 4.6
+    },
+    {
+        "book_id": 4,
+        "title": "Test Book",
+        "author": "Test Author",
+        "genre": "fiction",
+        "pages": 208,
+        "rating": 4.5
+    }
+]
