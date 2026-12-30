@@ -41,8 +41,16 @@ def books_list():
     return load_books()
 
 @app.get('/books/sort', status_code=200)
-def books_sort(sort_by :str = Query(..., description='Sorts the list on different columns', examples=['author', 'pages', 'rating', 'etc']),
-                order :str = Query('asc', description='Sort order: asc or desc', examples=['asc', 'desc'])
+def books_sort(sort_by :str = Query(
+                                    ...,    # required parameter!!! ...user ja input dibe tai!
+                                    description='Sorts the list on different columns', 
+                                    examples=['author', 'pages', 'rating', 'etc']
+                                ),
+                order :str = Query(
+                                    'asc',  # default value! so not required!
+                                    description='Sort order: asc or desc', 
+                                    examples=['asc', 'desc']
+                                )
             ):
     """MyNote:
     Route order conflict: 
@@ -74,11 +82,11 @@ def get_book(book_id :int=Path(..., description='Get a single book by its book_i
 
 
 @app.post('/create_books', status_code=201)     # JSONResponse library lagbe na, jodi ekhane return status code likhe dei.
-def create_books(book :Book):   # book variable will be the Payload for API request.
+def create_books(book :Book):   # book variable (pydentic class 'Book') will be the Payload for API request.
     books = load_books()
     if any(b["book_id"] == book.book_id for b in books):        # if next((b for b in books if b['book_id'] == book.book_id), None) is not None:
         raise HTTPException(status_code=400, detail=f'Book ID:{book.book_id} already exists')
-    books.append(book.model_dump())
+    books.append(book.model_dump()) # pydentic model to universal dictionary convertion auto.
     save_books(books)
 
     # return JSONResponse(status_code=201, content={'message':'Successfully Entitled', 'book_details': book.model_dump()})                  # return er success status_code ta direct app.post('/route', < _ekhane likhe dewa jay_ >) then, return e only msg dict.
