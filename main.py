@@ -6,6 +6,7 @@ from typing import Literal, Annotated #, Optional
 
 import json # to read json file
 
+from typing import Optional
 app = FastAPI() # my fastapi app obj
 
 # Utilities Func:
@@ -20,7 +21,8 @@ def save_books(books):
 # Pydentic Tables (schema/validation):
 # for POST
 class Book(BaseModel):
-    # Field(..., ) the 'Required' filed is redundent since no default value is declared here anyway. Field(,, default=None) then its Optional
+    # Field(..., ) the 'Required' filed is redundent since no default value is declared here anyway, so its already a required field. 
+    # only when Field(,, default=None) then its Optional
     book_id : Annotated[int, Field(..., description="Unique Book ID", examples=[2])]
     title : Annotated[str, Field(..., description='Title of the book', examples=['The Alchemist'])] 
     author : Annotated[str, Field(..., description='Author of the book', examples=['Paulo Coelho', 'Mr. X'])]
@@ -29,7 +31,14 @@ class Book(BaseModel):
     rating : Annotated[float, Field(..., ge=0, le=5, description='Book rating from 0 to 5', examples=[4.5])]
 
 # for PUT (update)
-
+class BookUpdate(BaseModel):
+    # Field(..., ) the 'Required' filed is redundent since no default value is declared here anyway, so its already a required field. 
+    # only when Field(,, default=None) then its Optional
+    title : Annotated[Optional[str], Field(default=None, description='Title of the book', examples=['The Alchemist'])] 
+    author : Annotated[Optional[str], Field(default=None, description='Author of the book', examples=['Paulo Coelho', 'Mr. X'])]
+    genre : Annotated[Optional[Literal["fiction", "science", "history", "biography"]], Field(default=None, description='Genre of the book', examples=['fiction'])]
+    pages : Annotated[Optional[int], Field(default=None, gt=0, description='Number of pages in the book', examples=[208])]
+    rating : Annotated[Optional[float], Field(default=None, ge=0, le=5, description='Book rating from 0 to 5', examples=[4.5])]
 
 # API Endpoints:-
 @app.get('/')
@@ -92,5 +101,19 @@ def create_books(book :Book):   # book variable (pydentic class 'Book') will be 
     # return JSONResponse(status_code=201, content={'message':'Successfully Entitled', 'book_details': book.model_dump()})                  # return er success status_code ta direct app.post('/route', < _ekhane likhe dewa jay_ >) then, return e only msg dict.
     return {
         'message':'Successfully Entitled', 
+        'book_details': book.model_dump()
+    }
+
+@app.post('/edit/{book_id}', status_code=200)     # JSONResponse library lagbe na, jodi ekhane return status code likhe dei.
+def update_books(book :BookUpdate, book_id: int=Path(..., description='Get a single book by its book_id', examples=[2,3])):   # book variable (pydentic class 'Book') will be the Payload for API request.
+    books = load_books()
+    if any(b["book_id"] != book_id for b in books):        # if next((b for b in books if b['book_id'] == book.book_id), None) is not None:
+        raise HTTPException(status_code=400, detail=f'Book ID:{book_id} dont exists')
+    books["book_id"].update(book.model_dump(exclude_unset=True)) # pydentic model to universal dictionary convertion auto.
+    save_books(books)
+
+    # return JSONResponse(status_code=201, content={'message':'Successfully Entitled', 'book_details': book.model_dump()})                  # return er success status_code ta direct app.post('/route', < _ekhane likhe dewa jay_ >) then, return e only msg dict.
+    return {
+        'message':'Successfully Updated', 
         'book_details': book.model_dump()
     }
